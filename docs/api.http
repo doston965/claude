@@ -1,0 +1,149 @@
+### TYBT API — REST Client requests
+### Works with the VS Code "REST Client" extension or IntelliJ HTTP client.
+### Run "Login" first, copy the token into @token below.
+
+@baseUrl = http://localhost:3000/api/v1
+@token = PASTE_TOKEN_HERE
+
+### Health check
+GET http://localhost:3000/health
+
+### Login (admin)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin1234"
+}
+
+### Current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### ---------------------------------------------------------------- Doctors
+### List doctors (all roles)
+GET {{baseUrl}}/doctors
+Authorization: Bearer {{token}}
+
+### Search doctors
+GET {{baseUrl}}/doctors?search=Karimova
+Authorization: Bearer {{token}}
+
+### Create doctor (admin only)
+POST {{baseUrl}}/doctors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Kamola",
+  "last_name": "Rashidova",
+  "specialization": "Neurology",
+  "department": "Internal Medicine",
+  "phone": "+998901119999",
+  "email": "k.rashidova@caretrack.example"
+}
+
+### Update doctor (admin only)
+PUT {{baseUrl}}/doctors/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Aziza",
+  "last_name": "Karimova",
+  "specialization": "Cardiology",
+  "department": "Cardiology",
+  "phone": "+998901112233",
+  "email": "a.karimova@caretrack.example"
+}
+
+### Delete doctor (admin only; 409 if patients assigned)
+DELETE {{baseUrl}}/doctors/3
+Authorization: Bearer {{token}}
+
+### --------------------------------------------------------------- Patients
+### List patients
+GET {{baseUrl}}/patients
+Authorization: Bearer {{token}}
+
+### Filter patients by doctor
+GET {{baseUrl}}/patients?doctor_id=2
+Authorization: Bearer {{token}}
+
+### Patient full profile
+GET {{baseUrl}}/patients/1/profile
+Authorization: Bearer {{token}}
+
+### Register patient (admin + receptionist)
+POST {{baseUrl}}/patients
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Bekzod",
+  "last_name": "Tursunov",
+  "date_of_birth": "1991-05-20",
+  "gender": "male",
+  "address": "Mirzo Ulugbek 100, Tashkent",
+  "phone": "+998935551234",
+  "doctor_id": 1
+}
+
+### Update patient (admin + clinician)
+PUT {{baseUrl}}/patients/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Jasur",
+  "last_name": "Rakhimov",
+  "date_of_birth": "1985-04-12",
+  "gender": "male",
+  "address": "Yunusobod 12, Tashkent",
+  "phone": "+998935550101",
+  "doctor_id": 1
+}
+
+### Delete patient (admin only; cascades illnesses)
+DELETE {{baseUrl}}/patients/10
+Authorization: Bearer {{token}}
+
+### -------------------------------------------------------------- Illnesses
+### List illnesses (admin + clinician)
+GET {{baseUrl}}/illnesses
+Authorization: Bearer {{token}}
+
+### Filter illnesses by severity
+GET {{baseUrl}}/illnesses?severity=severe
+Authorization: Bearer {{token}}
+
+### Add diagnosis (admin + clinician)
+POST {{baseUrl}}/illnesses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "icd_code": "J20.9",
+  "description": "Acute bronchitis, unspecified",
+  "severity": "moderate",
+  "diagnosis_date": "2024-11-01",
+  "patient_id": 2
+}
+
+### Update diagnosis (admin + clinician)
+PUT {{baseUrl}}/illnesses/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "icd_code": "I10",
+  "description": "Essential (primary) hypertension",
+  "severity": "moderate",
+  "diagnosis_date": "2024-01-15",
+  "patient_id": 1
+}
+
+### Delete diagnosis (admin only)
+DELETE {{baseUrl}}/illnesses/1
+Authorization: Bearer {{token}}
